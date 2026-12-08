@@ -1,160 +1,250 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuaderno de cobros</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1747b3"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1747b3"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cobros">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: práctico y cálido, como el cuaderno de fiados de una tienda
-   IDEA: el talonario de recibos de abono escrito a mano en tinta azul
-   PICTURE: la propia lista de deudores, y el recibo en papel celeste con la firma del cliente
-   COLOUR and TYPE: azul tinta, papel celeste, tinta oscura; Source Serif 4 para títulos y montos, Source Sans 3 para el resto
-   LAYOUT: banda azul con el total por cobrar, debajo la lista; una hoja por cliente */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fd,#0d1424);--card:light-dark(#fff,#151e33);--ink:light-dark(#0f1b33,#e8eefb);--mute:light-dark(#56647f,#a3b0cc);--line:light-dark(#dde5f3,#263150);--red:light-dark(#1d4fd8,#7fa9ff);--onred:light-dark(#fff,#0d1424);--band:light-dark(#1747b3,#0c2257);--soft:light-dark(#e5edff,#172443)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
-.in{max-width:1040px;margin:0 auto}
-h1,h2,.hand{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* Azul tinta, papel celeste. Source Serif 4 para montos, Source Sans 3 para el resto.
+   Pensado primero para el celular: una columna, botón flotante, hojas que suben desde abajo. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5fb,#0b1220);--card:light-dark(#fff,#131c2e);--ink:light-dark(#0f1b33,#e8eefb);--mute:light-dark(#5b6883,#9fadc8);--line:light-dark(#e1e7f2,#22304a);
+--acc:light-dark(#1d4fd8,#82a9ff);--onacc:light-dark(#fff,#0b1220);--band:light-dark(#1747b3,#10285f);--soft:light-dark(#e8efff,#17233f);
+--ok:light-dark(#0b7a52,#55d6a6);--oksoft:light-dark(#e2f5ec,#0f2f28);--warn:light-dark(#b45309,#f5b25b);--warnsoft:light-dark(#fdf0e1,#33260f);--bad:light-dark(#c2261d,#ff8f86);--badsoft:light-dark(#fdeceb,#3a1716);
+--sh:0 1px 2px rgba(15,27,51,.06),0 4px 14px rgba(15,27,51,.06);--r:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none}
+h1,h2,.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{max-width:680px;margin:0 auto;padding:0 16px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
 
-<style>
-.top{background:var(--band);color:#fff}
-.top h1{font-size:clamp(36px,6vw,52px)}
-.sub{opacity:.88;margin:6px 0 0;font-size:16px}
-.estado{font-size:13px;opacity:.8;margin:4px 0 0}
-.res{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
-.res div{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 16px}
-.res b{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(24px,3.6vw,30px);line-height:1.2}
-.res .big b{font-size:clamp(36px,6vw,48px)}
-.res span{font-size:13px;opacity:.88}
-@media(max-width:720px){.res{grid-template-columns:repeat(3,minmax(0,1fr))}.res .big{grid-column:1/-1}}
-</style>
-<header class="band top"><div class="in">
-<h1>Cuaderno de cobros</h1>
-<p class="sub">Lo que te deben, cada abono y su recibo firmado.</p>
-<p class="estado" id="estado">Cargando tus datos…</p>
-<div class="res" id="res"></div>
-</div></header>
+/* ---- cabecera ---- */
+.app{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding-top:env(safe-area-inset-top)}
+.app .in{display:flex;align-items:center;gap:10px;height:58px}
+.app h1{font-size:22px;flex:1;display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.logo svg{width:18px;height:18px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:inherit;flex:none}
+.app .ib:active{background:rgba(255,255,255,.15)}
+.hero{background:var(--band);color:#fff;padding:2px 0 22px;border-radius:0 0 26px 26px}
+.hero .lbl{font-size:14px;opacity:.85}
+.hero .total{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(38px,11vw,52px);line-height:1.05;margin:2px 0 14px;display:block}
+.mini{display:flex;flex-wrap:wrap;gap:8px}
+.mini div{flex:1 1 auto;background:rgba(255,255,255,.12);border-radius:14px;padding:9px 12px}
+.mini b{display:block;font-size:18px;font-weight:700}
+.mini span{font-size:12.5px;opacity:.85;white-space:nowrap}
 
-<style>
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-#q{flex:1 1 220px;height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-size:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
-.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.btn.p{background:var(--red);border-color:var(--red);color:var(--onred)}
-.lista{display:grid;gap:10px}
-.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;transition:border-color .15s}
-.fila:hover{border-color:var(--red)}
-.n{display:block;font-weight:600;font-size:17px}
-.d{display:block;font-size:13px;color:var(--mute);margin:0}
-.s{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:22px;color:var(--red);text-align:right;line-height:1}
-.s.cero{color:var(--mute);font-size:17px}
-.prog{grid-column:1/-1;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
-.prog i{display:block;height:100%;background:var(--red);border-radius:6px}
-.vacio{text-align:center;padding:40px 16px;color:var(--mute)}
-.vacio .hand{font-size:24px;color:var(--ink);margin-bottom:6px}
-.pie{font-size:13px;color:var(--mute);margin-top:22px}
-.resp{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-label.btn{cursor:pointer}
-</style>
-<main class="band"><div class="in">
-<div class="bar"><input type="search" id="q" placeholder="Buscar cliente o teléfono" aria-label="Buscar cliente" autocomplete="off"><button class="btn p" data-a="nuevo">+ Nuevo cliente</button></div>
-<div class="bar"><div class="chips" role="group" aria-label="Mostrar"><button class="chip" data-a="filtro" data-f="saldo" aria-pressed="true">Con saldo</button><button class="chip" data-a="filtro" data-f="pagados" aria-pressed="false">Al día</button><button class="chip" data-a="filtro" data-f="todos" aria-pressed="false">Todos</button></div><select id="orden" aria-label="Ordenar"><option value="saldo">Mayor saldo</option><option value="reciente">Más reciente</option><option value="nombre">Nombre A–Z</option></select><button class="btn" data-a="resumen">Copiar lista</button><button class="btn" data-a="pdfd">Ver PDF de deudores</button></div>
-<div class="lista" id="lista"><p class="vacio">Cargando…</p></div>
-<p class="pie">Toca un cliente para ver su historial, registrar un abono con firma o agregar más deuda.</p>
-<div class="resp"><p class="h3">Respaldo</p><p class="d">Los datos se guardan solo en este teléfono y en este navegador. Si borras los datos del navegador o cambias de teléfono, se pierden. Descarga un respaldo seguido y guárdalo en tu correo o en Drive.</p><div class="acc" style="margin:10px 0 0"><button class="btn" data-a="respaldo">Descargar respaldo</button><label class="btn" style="display:inline-flex;align-items:center">Cargar respaldo<input type="file" id="cargar" accept=".json,application/json" hidden></label></div></div>
-</div></main>
+/* ---- herramientas ---- */
+.tools{padding-top:16px}
+.buscar{position:relative;margin-bottom:12px}
+.buscar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+#q{width:100%;height:50px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:0 14px 0 46px;font-size:16px;box-shadow:var(--sh);-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:15px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.seg em{font-style:normal;font-size:12px;font-weight:700;background:var(--line);color:var(--ink);border-radius:999px;padding:0 7px;line-height:20px}
+.seg button[aria-pressed=true] em{background:var(--acc);color:var(--onacc)}
 
-<style>
-.capa{position:fixed;inset:0;background:rgba(8,15,35,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+/* ---- lista ---- */
+.lista{display:grid;gap:10px;padding:14px 0 120px}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);transition:transform .12s,border-color .15s;animation:entra .25s ease-out both}
+.fila:active{transform:scale(.985)}
+@media(hover:hover){.fila:hover{border-color:var(--acc)}}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:light-dark(hsl(var(--h) 80% 92%),hsl(var(--h) 35% 24%));color:light-dark(hsl(var(--h) 60% 30%),hsl(var(--h) 80% 82%));grid-row:span 2}
+.n{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d{font-size:13.5px;color:var(--mute);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:21px;color:var(--acc);text-align:right;line-height:1;grid-row:span 2}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ok);background:var(--oksoft);border-radius:999px;padding:4px 10px;font-family:"Source Sans 3",sans-serif}
+.badge svg{width:14px;height:14px}
+.prog{grid-column:2/-1;height:5px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.prog.full i{background:var(--ok)}
+.vacio{text-align:center;padding:36px 20px;color:var(--mute)}
+.vacio .ilus{width:76px;height:76px;border-radius:24px;background:var(--soft);color:var(--acc);display:grid;place-items:center;margin:0 auto 14px}
+.vacio .ilus svg{width:36px;height:36px}
+.vacio h2{font-size:22px;color:var(--ink);margin-bottom:6px}
+.vacio p{margin:0 0 18px}
+
+/* ---- botones ---- */
+.btn{min-height:50px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+.btn.w{width:100%}
+.fab{position:fixed;right:max(16px,calc(50% - 324px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;height:58px;padding:0 22px 0 18px;border-radius:999px;border:0;background:var(--acc);color:var(--onacc);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(23,71,179,.4);transition:transform .15s}
+.fab:active{transform:scale(.95)}
+.fab svg{width:24px;height:24px}
+
+/* ---- hojas (bottom sheets) ---- */
+.capa{position:fixed;inset:0;background:rgba(8,15,35,.5);display:none;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
 .capa.on{display:flex}
-.hoja{background:var(--bg);width:100%;max-width:600px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(16px,4vw) 28px;animation:sube .22s ease-out}
-.hoja.chica{max-width:420px}
-@media(min-width:700px){.capa{align-items:center;padding:24px}.hoja{border-radius:20px}}
-@keyframes sube{from{transform:translateY(24px);opacity:0}}
-.hoja h2{font-size:28px}
-.cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
-.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;flex:none}
-.saldo{background:var(--soft);border-radius:16px;padding:14px 18px}
-.saldo span{font-size:13px;color:var(--mute)}
-.saldo b{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:36px;color:var(--red);line-height:1.1}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stats b{display:block;font-size:17px}
-.stats span{font-size:13px;color:var(--mute)}
-.acc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.h3{font-size:15px;margin:6px 0 2px}
-.mov{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:0 12px;padding:12px 0 4px;border-top:1px solid var(--line);align-items:start}
-.mov .f{font-size:13px;color:var(--mute);padding-top:2px}
-.mov .t{font-weight:500}
-.mov small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.mov .m{text-align:right;font-weight:600}
-.mov .ops{grid-column:2/-1;display:flex;gap:4px;justify-content:flex-end}
-.lnk{background:none;border:0;color:var(--red);font-weight:600;min-height:44px;padding:0 8px}
-.campo{display:grid;gap:4px;margin-bottom:12px}
-.campo span{font-size:14px;color:var(--mute)}
-.campo input,.copia{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;width:100%}
-.copia{height:220px;padding:12px;font-family:inherit}
+@keyframes fade{from{opacity:0}}
+.hoja{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom));animation:sube .28s cubic-bezier(.2,.9,.3,1);position:relative}
+.hoja.chica{max-width:420px;padding-top:20px}
+@media(min-width:700px){.capa{align-items:center;padding:24px}.hoja{border-radius:24px}}
+@keyframes sube{from{transform:translateY(40px);opacity:.4}}
+.asa{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 4px;touch-action:none;cursor:grab}
+.asa::before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
+.cab{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:6px 0 14px}
+.cab h2{font-size:clamp(22px,6.5vw,26px)}
+.cab .who{display:flex;gap:12px;align-items:center;flex:1}
+.cab .who .av{width:52px;height:52px;font-size:19px}
+.cab a{color:var(--acc);font-weight:600;text-decoration:none;font-size:15px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.saldo{background:var(--band);color:#fff;border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.saldo span{font-size:14px;opacity:.85}
+.saldo b{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:40px;line-height:1.1}
+.saldo .prog{display:block;height:6px;background:rgba(255,255,255,.2);margin-top:12px}.saldo .prog i{background:#fff}
+.saldo small{display:block;font-size:13px;opacity:.85;margin-top:6px}
+.saldo.listo{background:var(--ok)}
 .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.err{color:var(--red);font-size:14px;min-height:1.3em;margin:2px 0 10px}
-.papel{background:#f3f7ff;color:#1a46b8;font-family:"Source Serif 4",Georgia,serif;border-radius:6px;padding:20px 22px 16px;box-shadow:0 1px 0 #cfdcf5,0 12px 30px rgba(20,50,130,.2);margin:6px 0 16px;color-scheme:light}
-.papel .fe{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:16px;margin-bottom:6px}
-.papel .r{display:grid;grid-template-columns:10.5em minmax(0,1fr);align-items:end;gap:10px;font-size:16px;margin:10px 0}
-.papel .v{border-bottom:1.5px solid #1a46b8;text-align:right;color:#0f1b33;padding:0 4px;font-size:18px;min-height:1.4em}
-.papel .v.box{border:2px solid #1a46b8;border-radius:4px;padding:2px 8px;font-weight:700}
+.acc2{margin:12px 0 10px}.acc2 .btn{white-space:nowrap;padding:0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;line-height:1.15;text-align:center}
+.tile:active{transform:scale(.96)}
+.tile svg{color:var(--acc)}
+.tile.bad svg{color:var(--bad)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}
+.sec h3{font-size:16px;margin:0}
+.sec span{font-size:13px;color:var(--mute)}
+.movs{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.mov{display:flex;align-items:center;border-top:1px solid var(--line)}
+.mov:first-child{border-top:0}
+.movb{flex:1;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:0 12px;align-items:center;text-align:left;border:0;background:none;padding:12px 4px 12px 14px;min-height:64px}
+.movb:disabled{cursor:default;opacity:1;color:inherit}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.ic svg{width:20px;height:20px}
+.ic.ab{background:var(--oksoft);color:var(--ok)}.ic.de{background:var(--warnsoft);color:var(--warn)}
+.mov .t{font-weight:600;display:block}.mov .rec{font-weight:600;font-size:13px;color:var(--acc)}
+.mov small{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mov .m{text-align:right;font-weight:700}
+.mov .m.ab{color:var(--ok)}
+.mov .del{width:44px;height:44px;margin-right:6px;border:0;background:none;color:var(--mute);border-radius:50%;display:grid;place-items:center;flex:none}
+.mov .del:active{background:var(--badsoft);color:var(--bad)}
+.mov .del svg{width:19px;height:19px}
+.campo{display:grid;gap:6px;margin-bottom:14px}
+.campo span{font-size:14px;font-weight:600;color:var(--mute)}
+.campo input,.copia{height:52px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:17px;width:100%;-webkit-appearance:none;appearance:none}
+.campo input:focus,.copia:focus{border-color:var(--acc);outline:2px solid color-mix(in srgb,var(--acc) 30%,transparent);outline-offset:0}
+.campo input.monto{font-family:"Source Serif 4",Georgia,serif;font-size:24px;font-weight:600}
+.copia{height:240px;padding:12px;font-family:inherit;font-size:15px}
+.err{color:var(--bad);font-size:14px;min-height:1.3em;margin:0 0 8px;font-weight:600}
+.pieh{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--bg);margin:0 -16px;padding:10px 16px calc(20px + env(safe-area-inset-bottom));z-index:2}
+.pieh .dos .btn{width:100%}
+.nota{font-size:13.5px;color:var(--mute);margin:-6px 2px 14px}
+/* recibo en papel */
+.papel{background:#f3f7ff;color:#1a46b8;font-family:"Source Serif 4",Georgia,serif;border-radius:10px;padding:18px 18px 14px;box-shadow:0 1px 0 #cfdcf5,0 12px 30px rgba(20,50,130,.18);margin:0 0 14px;color-scheme:light;position:relative}
+.papel::before{content:"";position:absolute;left:0;right:0;top:-1px;height:6px;background:#1a46b8;border-radius:10px 10px 0 0}
+.papel .fe{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin:4px 0 6px}
+.papel .fe b{font-size:17px;letter-spacing:.04em}
+.papel .r{display:grid;grid-template-columns:8.6em minmax(0,1fr);align-items:end;gap:10px;font-size:15px;margin:10px 0}
+.papel .v{border-bottom:1.5px solid #1a46b8;text-align:right;color:#0f1b33;padding:0 4px;font-size:18px;min-height:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.papel .v.box{border:2px solid #1a46b8;border-radius:6px;padding:2px 8px;font-weight:700}
 .papel .v.sin{color:#9aa8c4;font-size:15px;font-style:italic}
-.papel input{background:transparent;border:0;border-bottom:1.5px solid #1a46b8;font-family:"Source Serif 4",Georgia,serif;font-size:18px;color:#0f1b33;text-align:right;width:100%;height:40px;padding:0 4px;border-radius:0}
-.papel .fe input{width:auto;font-size:16px;text-align:left}
-.papel .fi{margin:14px 0 4px;font-size:16px}
-.papel canvas,.papel img{display:block;width:100%;aspect-ratio:3/1;border-bottom:1.5px solid #1a46b8;background:rgba(255,255,255,.6);border-radius:4px 4px 0 0}
+.papel input{background:transparent;border:0;border-bottom:1.5px solid #1a46b8;font-family:"Source Serif 4",Georgia,serif;font-size:18px;color:#0f1b33;text-align:right;width:100%;height:40px;padding:0 4px;border-radius:0;-webkit-appearance:none;appearance:none}
+.papel input[name=monto]{font-size:22px;font-weight:700;background:rgba(26,70,184,.06);border-radius:6px 6px 0 0}
+.papel .fe input{width:auto;font-size:15px;text-align:left;height:36px}
+.papel .fi{margin:14px 0 4px;font-size:15px}
+.papel .fi .row{display:flex;justify-content:space-between;align-items:center}
+.papel canvas,.papel img{display:block;width:100%;aspect-ratio:5/2;border:1.5px dashed #9fb6e8;border-bottom:1.5px solid #1a46b8;background:rgba(255,255,255,.7);border-radius:8px 8px 0 0;margin-top:4px}
 .papel canvas{touch-action:none;cursor:crosshair}
-.papel img{object-fit:contain}
-.papel .lnk{color:#1a46b8;font-family:"Source Sans 3",sans-serif;font-size:14px}
-@media(max-width:420px){.papel{padding:16px 14px}.papel .r{grid-template-columns:9em minmax(0,1fr);font-size:15px}}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:12px;display:none;gap:10px;align-items:center;z-index:30;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.papel img{object-fit:contain;border-style:solid;border-color:transparent transparent #1a46b8}
+.papel .lnk{color:#1a46b8;font-family:"Source Sans 3",sans-serif;font-size:14px;background:none;border:0;font-weight:700;min-height:40px;padding:0 4px}
+@media(max-width:360px){.acc2 .btn{font-size:15px;gap:6px;padding:0 8px}.papel{padding:16px 12px 12px}.papel .r{grid-template-columns:7.4em minmax(0,1fr);font-size:14px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{flex-direction:row;justify-content:center;padding:12px 8px}}
+/* menú */
+.opts{display:grid;gap:8px;margin-bottom:16px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:64px;cursor:pointer}
+.opt:active{transform:scale(.985)}
+.opt .ic{background:var(--soft);color:var(--acc)}
+.opt b{display:block;font-weight:600}
+.opt small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.aviso{background:var(--warnsoft);color:light-dark(#7a3d06,#f8cf95);border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 6px}
+/* avisos */
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 8px 6px 18px;border-radius:14px;display:none;gap:10px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25);min-height:48px;font-weight:600;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,12px)}}
 .toast.on{display:flex}
-.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 8px}
-</style>
-<div class="capa" id="capa"><div class="hoja" id="hoja" role="dialog" aria-modal="true"></div></div>
-<div class="capa" id="conf" style="z-index:20"><div class="hoja chica" role="alertdialog" aria-modal="true"><p id="cmsg" style="font-size:17px;margin:4px 0 18px"></p><div class="acc"><button class="btn p" id="cok" data-a="cok">Sí</button><button class="btn" data-a="cno">Cancelar</button></div></div></div>
-<style>
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:40px;padding:0 8px}
+/* visor PDF */
 .visor{position:fixed;inset:0;z-index:25;background:#4b5468;display:none;flex-direction:column}
 .visor.on{display:flex}
-.vbar{display:flex;gap:8px;align-items:center;padding:10px max(12px,3vw);background:var(--bg);border-bottom:1px solid var(--line)}
+.vbar{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
 .vbar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.vbar .btn{min-height:44px}
 .vpags{flex:1;overflow:auto;padding:16px;display:grid;gap:16px;justify-items:center;align-content:start}
 .vpags canvas{background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:100%;height:auto}
 .vpags p{color:#fff;text-align:center}
-</style>
-<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Vista previa del PDF"><div class="vbar"><b id="vtit"></b><button class="btn p" id="vdl" data-a="vbajar">Descargar</button><button class="x" data-a="vcerrar" aria-label="Cerrar vista previa">×</button></div><div class="vpags" id="vpags"></div></div>
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2ZM8 7h8M8 11h6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-load" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+</svg>
+
+<header class="app"><div class="in">
+<h1><span class="logo"><svg class="i"><use href="#i-book"/></svg></span>Cobros</h1>
+<button class="ib" data-a="menu" aria-label="Más opciones"><svg class="i"><use href="#i-dots"/></svg></button>
+</div></header>
+<section class="hero"><div class="in" id="res"></div></section>
+
+<main class="in">
+<div class="tools">
+<label class="buscar"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Buscar cliente o teléfono" aria-label="Buscar cliente" autocomplete="off" enterkeyhint="search"></label>
+<div class="seg" role="group" aria-label="Mostrar"><button data-a="filtro" data-f="saldo" aria-pressed="true">Deben <em id="n-saldo">0</em></button><button data-a="filtro" data-f="pagados" aria-pressed="false">Al día <em id="n-pagados">0</em></button><button data-a="filtro" data-f="todos" aria-pressed="false">Todos <em id="n-todos">0</em></button></div>
+</div>
+<div class="lista" id="lista"><p class="vacio">Cargando…</p></div>
+</main>
+<button class="fab" data-a="nuevo"><svg class="i"><use href="#i-plus"/></svg>Nuevo cliente</button>
+
+<div class="capa" id="capa"><div class="hoja" id="hoja" role="dialog" aria-modal="true"></div></div>
+<div class="capa" id="conf" style="z-index:20"><div class="hoja chica" role="alertdialog" aria-modal="true"><p id="cmsg" style="font-size:17px;margin:4px 0 18px"></p><div class="dos"><button class="btn" data-a="cno">Cancelar</button><button class="btn p" id="cok" data-a="cok">Sí</button></div></div></div>
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Vista previa del PDF"><div class="vbar"><button class="ib" data-a="vcerrar" aria-label="Cerrar vista previa"><svg class="i"><use href="#i-back"/></svg></button><b id="vtit"></b><button class="btn p" id="vdl" data-a="vbajar"><svg class="i"><use href="#i-save"/></svg>Descargar</button></div><div class="vpags" id="vpags"></div></div>
 <div class="toast" id="toast" role="status"><span></span><button data-a="deshacer" hidden>Deshacer</button></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,cls)=>`<svg class="i${cls?' '+cls:''}"><use href="#i-${n}"/></svg>`;
 const fmt=c=>'$'+(Math.abs(c||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cents=s=>{const v=String(s||'').replace(/[$,\s]/g,'');if(!/^\d*\.?\d{0,2}$/.test(v)||v===''||v==='.')return NaN;return Math.round(parseFloat(v)*100)};
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fd=s=>s?s.split('-').reverse().join('/'):'';
-const nid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fcorta=s=>{if(!s)return'';const h=hoy();if(s===h)return'hoy';const a=new Date(h),b=new Date(s),d=Math.round((a-b)/864e5);if(d===1)return'ayer';if(d>1&&d<7)return'hace '+d+' días';const[y,m,dd]=s.split('-');return +dd+' '+MESES[+m-1].slice(0,3)+(y!==h.slice(0,4)?' '+y:'')};
+const nid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const FIRMA_OK=/^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+const ini=n=>{const p=String(n||'?').trim().split(/\s+/).filter(w=>w.length>2||/^[A-ZÁÉÍÓÚÑ]/.test(w));return((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()};
+const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return h};
+const av=n=>`<span class="av" style="--h:${hue(n)}" aria-hidden="true">${esc(ini(n))}</span>`;
 const capa=$('#capa'),hoja=$('#hoja');
-let clients={},modo='cargando',col=null,L=null,filtro='saldo',orden='saldo',q='',abierto=null,vista=null,pad=null,conf=null,espera=null;
+let clients={},modo='cargando',col=null,L=null,filtro='saldo',orden='saldo',q='',abierto=null,vista=null,pad=null,conf=null,espera=null,estTxt='',instalar=null;
 
 const ordenM=c=>[...(c.movs||[])].sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.t||0)-(b.t||0));
 function calc(c){let cargos=0,abonos=0,n=0,ult='';for(const m of c.movs||[]){if(m.tipo==='abono'){abonos+=m.monto;n++}else cargos+=m.monto;if(m.fecha>ult)ult=m.fecha}return{cargos,abonos,n,saldo:cargos-abonos,ult}}
-const estado=t=>{$('#estado').textContent=t};
+const estado=t=>{estTxt=t};
 
 /* ---- guardado en este navegador ---- */
 const LS='cuaderno-cobros-v1';
@@ -170,7 +260,7 @@ function firmaDel(mid){if(modo==='db')escribir('f-'+mid,()=>col.doc('f-'+mid).de
 
 (async()=>{
   try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
-  usarLocal('Guardado en este teléfono. Descarga un respaldo cada semana.');
+  usarLocal('Tus datos se guardan solo en este teléfono.');
 })();
 
 /* ---- lista principal ---- */
@@ -178,54 +268,76 @@ function render(){
   const arr=Object.values(clients).map(c=>({c,k:calc(c)})),mes=hoy().slice(0,7);
   let por=0,deu=0,cob=0,dia=0;
   for(const {c,k} of arr){if(k.saldo>0){por+=k.saldo;deu++}else dia++;for(const m of c.movs||[])if(m.tipo==='abono'&&m.fecha.startsWith(mes))cob+=m.monto}
-  $('#res').innerHTML=`<div class="big"><span>Total por cobrar</span><b class="num">${fmt(por)}</b></div><div><span>Deudores</span><b>${deu}</b></div><div><span>Cobrado en ${MESES[+mes.slice(5)-1]}</span><b class="num">${fmt(cob)}</b></div><div><span>Clientes al día</span><b>${dia}</b></div>`;
+  $('#res').innerHTML=`<span class="lbl">Total por cobrar</span><b class="total num">${fmt(por)}</b><div class="mini"><div><b>${deu}</b><span>te deben</span></div><div><b class="num">${fmt(cob)}</b><span>cobrado en ${MESES[+mes.slice(5)-1]}</span></div><div><b>${dia}</b><span>al día</span></div></div>`;
+  $('#n-saldo').textContent=deu;$('#n-pagados').textContent=dia;$('#n-todos').textContent=arr.length;
   const box=$('#lista');
   if(modo==='cargando'){box.innerHTML='<p class="vacio">Cargando…</p>';return}
-  if(!arr.length){box.innerHTML='<div class="vacio"><p class="hand">Aún no hay clientes registrados.</p><p>Agrega tu primer cliente con lo que te debe.</p><button class="btn p" data-a="nuevo">+ Nuevo cliente</button></div>';return}
+  if(!arr.length){box.innerHTML=`<div class="vacio"><div class="ilus">${ic('book')}</div><h2>Tu cuaderno está vacío</h2><p>Agrega a tu primer cliente con lo que te debe.<br>Después le registras cada abono con su firma.</p><button class="btn p" data-a="nuevo">${ic('plus')}Agregar cliente</button></div>`;return}
   const qq=q.trim().toLowerCase();
   const v=arr.filter(({c,k})=>(filtro==='todos'||(filtro==='saldo'?k.saldo>0:k.saldo<=0))&&(!qq||(c.nombre+' '+(c.tel||'')).toLowerCase().includes(qq)));
   v.sort((a,b)=>orden==='nombre'?a.c.nombre.localeCompare(b.c.nombre,'es'):orden==='reciente'?(b.k.ult>a.k.ult?1:b.k.ult<a.k.ult?-1:0):b.k.saldo-a.k.saldo);
-  if(!v.length){box.innerHTML=`<p class="vacio">${filtro==='saldo'&&!qq?'Nadie tiene saldo pendiente.':'Nadie coincide con la búsqueda o el filtro.'}</p>`;return}
-  box.innerHTML=v.map(({c,k})=>{const pct=k.cargos?Math.min(100,Math.round(k.abonos/k.cargos*100)):0;
-    return `<button class="fila" data-id="${esc(c.id)}"><span><span class="n">${esc(c.nombre)}</span><span class="d">Pagó <span class="num">${fmt(k.abonos)}</span> de <span class="num">${fmt(k.cargos)}</span> · ${k.n} abono${k.n===1?'':'s'}${k.ult?' · '+fd(k.ult):''}${c.tel?' · '+esc(c.tel):''}</span></span><span class="s num${k.saldo<=0?' cero':''}">${k.saldo<=0?'Al día':fmt(k.saldo)}</span><span class="prog" title="${pct}% pagado"><i style="width:${pct}%"></i></span></button>`}).join('');
+  if(!v.length){box.innerHTML=`<div class="vacio"><div class="ilus">${ic(filtro==='saldo'&&!qq?'check':'search')}</div><p>${filtro==='saldo'&&!qq?'¡Nadie te debe! Todos están al día.':'Nadie coincide con la búsqueda.'}</p></div>`;return}
+  box.innerHTML=v.map(({c,k},i)=>{const pct=k.cargos?Math.min(100,Math.round(k.abonos/k.cargos*100)):0,listo=k.saldo<=0;
+    return `<button class="fila" data-id="${esc(c.id)}" style="animation-delay:${Math.min(i,8)*25}ms">${av(c.nombre)}<span class="n">${esc(c.nombre)}</span><span class="s num">${listo?`<span class="badge">${ic('check')}Al día</span>`:fmt(k.saldo)}</span><span class="d">${listo?'Pagó todo':`Pagó ${pct}%`}${k.ult?' · '+fcorta(k.ult):''}${k.saldo>0&&k.n===0?' · sin abonos':''}</span><span class="prog${listo?' full':''}" title="${pct}% pagado"><i style="width:${pct}%"></i></span></button>`}).join('');
 }
 
+/* ---- navegación con el botón Atrás del celular ---- */
+let hist=false;
+const algoAbierto=()=>capa.classList.contains('on')||$('#visor').classList.contains('on')||$('#conf').classList.contains('on');
+function pushH(){if(!hist){history.pushState({cobros:1},'');hist=true}}
+function popH(){if(hist&&!algoAbierto()){hist=false;history.back()}}
+addEventListener('popstate',()=>{
+  if(!hist)return;hist=false;
+  if($('#conf').classList.contains('on')){$('#conf').classList.remove('on');conf=null}
+  else if($('#visor').classList.contains('on'))cerrarVisor(1);
+  else if(capa.classList.contains('on')){if(abierto&&clients[abierto]&&vista!=='cliente')abrir(abierto);else cerrar(1)}
+  if(algoAbierto())pushH();
+});
+
 /* ---- hojas ---- */
-function mostrar(html,foco){hoja.innerHTML=html;capa.classList.add('on');document.body.style.overflow='hidden';if(foco){const f=hoja.querySelector(foco);f&&f.focus()}}
-function cerrar(){capa.classList.remove('on');hoja.innerHTML='';vista=null;abierto=null;pad=null;document.body.style.overflow=''}
-const cab=(t,atras)=>`<div class="cab"><h2>${t}</h2><button type="button" class="x" data-a="${atras?'volver':'cerrar'}" aria-label="${atras?'Volver':'Cerrar'}">${atras?'←':'×'}</button></div>`;
-const pie=t=>`<p class="err" id="err"></p><div class="acc"><button class="btn p">${t}</button><button type="button" class="btn" data-a="${abierto?'volver':'cerrar'}">Cancelar</button></div>`;
+function mostrar(html,foco){hoja.innerHTML='<div class="asa" aria-hidden="true"></div>'+html;hoja.scrollTop=0;hoja.style.transform='';capa.classList.add('on');document.body.style.overflow='hidden';pushH();if(foco){const f=hoja.querySelector(foco);f&&setTimeout(()=>f.focus(),60)}}
+function cerrar(dePop){capa.classList.remove('on');hoja.innerHTML='';vista=null;abierto=null;pad=null;document.body.style.overflow='';if(!dePop)popH()}
+const cab=(t,atras)=>`<div class="cab"><h2>${t}</h2><button type="button" class="x" data-a="${atras?'volver':'cerrar'}" aria-label="${atras?'Volver':'Cerrar'}">${ic(atras?'back':'x')}</button></div>`;
+const pie=t=>`<div class="pieh"><p class="err" id="err"></p><div class="dos"><button type="button" class="btn" data-a="${abierto?'volver':'cerrar'}">Cancelar</button><button class="btn p">${t}</button></div></div>`;
+/* deslizar la hoja hacia abajo para cerrarla */
+{let y0=null,dy=0;
+ hoja.addEventListener('pointerdown',e=>{if(!e.target.closest('.asa')&&!(e.target.closest('.cab')&&!e.target.closest('button,a')))return;if(hoja.scrollTop>0)return;y0=e.clientY;dy=0;hoja.style.transition='none';try{hoja.setPointerCapture(e.pointerId)}catch(_){}});
+ hoja.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);hoja.style.transform=`translateY(${dy}px)`});
+ const fin=()=>{if(y0===null)return;y0=null;hoja.style.transition='transform .2s';if(dy>110){if(abierto&&clients[abierto]&&vista!=='cliente'){hoja.style.transform='';abrir(abierto)}else cerrar()}else hoja.style.transform='';};
+ hoja.addEventListener('pointerup',fin);hoja.addEventListener('pointercancel',fin);}
 
 function abrir(id){
   const c=clients[id];if(!c){cerrar();return}
-  abierto=id;vista='cliente';const k=calc(c);let run=0;
+  abierto=id;vista='cliente';const k=calc(c),pct=k.cargos?Math.min(100,Math.round(k.abonos/k.cargos*100)):0;let run=0;
   const movs=ordenM(c).map(m=>{run+=m.tipo==='abono'?-m.monto:m.monto;return{m,run}}).reverse();
-  const info=[c.tel,c.nota].filter(Boolean).map(esc).join(' · ');
-  mostrar(`<div class="cab"><div><h2>${esc(c.nombre)}</h2>${info?`<p class="d">${info}</p>`:''}</div><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></div>
-  <div class="saldo"><span>Saldo pendiente</span><b class="num">${k.saldo<=0?'Al día':fmt(k.saldo)}</b></div>
-  <div class="stats"><div><span>Deuda total</span><b class="num">${fmt(k.cargos)}</b></div><div><span>Abonado</span><b class="num">${fmt(k.abonos)}</b></div><div><span>Nº de abonos</span><b>${k.n}</b></div></div>
-  <div class="acc">${k.saldo>0?'<button class="btn p" data-a="abono">Registrar abono</button>':''}<button class="btn" data-a="cargo">+ Agregar deuda</button><button class="btn" data-a="pdfc">Ver estado de cuenta</button><button class="btn" data-a="editar">Editar</button><button class="btn" data-a="borrarc">Eliminar</button></div>
-  <p class="h3">Historial</p>${movs.map(({m,run})=>`<div class="mov"><span class="f">${fd(m.fecha)}</span><span class="t">${m.tipo==='abono'?'Abono #'+(m.n||''):'Deuda'}${m.nota?`<small>${esc(m.nota)}</small>`:''}</span><span class="m num">${m.tipo==='abono'?'−':'+'}${fmt(m.monto)}<small>saldo ${fmt(run)}</small></span><span class="ops">${m.tipo==='abono'?`<button class="lnk" data-a="recibo" data-m="${esc(m.id)}">Ver recibo</button>`:''}<button class="lnk" data-a="borrarm" data-m="${esc(m.id)}">Quitar</button></span></div>`).join('')||'<p class="d">Sin movimientos.</p>'}`);
+  const tel=c.tel?`<a href="tel:${esc(c.tel.replace(/[^\d+]/g,''))}">${esc(c.tel)}</a>`:'';
+  const info=[tel,c.nota?esc(c.nota):''].filter(Boolean).join(' · ');
+  mostrar(`<div class="cab"><div class="who">${av(c.nombre)}<div><h2>${esc(c.nombre)}</h2>${info?`<p class="d" style="white-space:normal">${info}</p>`:''}</div></div><button class="x" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></div>
+  <div class="saldo${k.saldo<=0?' listo':''}"><span>${k.saldo<=0?'Cuenta saldada':'Saldo pendiente'}</span><b class="num">${k.saldo<=0?'Al día':fmt(k.saldo)}</b><span class="prog"><i style="width:${pct}%"></i></span><small>Pagó <span class="num">${fmt(k.abonos)}</span> de <span class="num">${fmt(k.cargos)}</span> · ${k.n} abono${k.n===1?'':'s'}</small></div>
+  <div class="dos acc2">${k.saldo>0?`<button class="btn ok" data-a="abono">${ic('down')}Abonar</button>`:''}<button class="btn${k.saldo>0?'':' p'}" data-a="cargo" ${k.saldo>0?'':'style="grid-column:1/-1"'}>${ic('plus')}Agregar deuda</button></div>
+  <div class="tiles"><button class="tile" data-a="recordar">${ic('share')}Recordar</button><button class="tile" data-a="pdfc">${ic('file')}Estado de cuenta</button><button class="tile" data-a="editar">${ic('edit')}Editar</button><button class="tile bad" data-a="borrarc">${ic('trash')}Eliminar</button></div>
+  <div class="sec"><h3>Historial</h3><span>${movs.length} movimiento${movs.length===1?'':'s'}</span></div>
+  <div class="movs">${movs.map(({m,run})=>{const ab=m.tipo==='abono';return`<div class="mov"><button class="movb" ${ab?`data-a="recibo" data-m="${esc(m.id)}" aria-label="Ver recibo del abono ${m.n||''}"`:'disabled'}><span class="ic ${ab?'ab':'de'}">${ic(ab?'down':'up')}</span><span><span class="t">${ab?'Abono #'+(m.n||''):'Deuda'}</span><small>${ab?'<span class="rec">Ver recibo ›</span> · ':''}${fd(m.fecha)}${m.nota?' · '+esc(m.nota):''}</small></span><span class="m num${ab?' ab':''}">${ab?'−':'+'}${fmt(m.monto)}<small>saldo ${fmt(run)}</small></span></button><button class="del" data-a="borrarm" data-m="${esc(m.id)}" aria-label="Quitar movimiento">${ic('trash')}</button></div>`}).join('')||'<p class="d" style="padding:14px">Sin movimientos.</p>'}</div>`);
 }
-function fNuevo(){abierto=null;vista='nuevo';mostrar(`${cab('Nuevo cliente')}<form id="fm"><label class="campo"><span>Nombre del cliente *</span><input name="nombre" autocomplete="off"></label><label class="campo"><span>Teléfono</span><input name="tel" inputmode="tel" autocomplete="off"></label><div class="dos"><label class="campo"><span>Lo que debe ($) *</span><input name="monto" inputmode="decimal" placeholder="0.00" autocomplete="off"></label><label class="campo"><span>Fecha</span><input name="fecha" type="date" value="${hoy()}"></label></div><label class="campo"><span>¿Qué se llevó? (opcional)</span><input name="nota" autocomplete="off"></label>${pie('Guardar cliente')}</form>`,'[name=nombre]')}
-function fCargo(){const c=clients[abierto];vista='cargo';mostrar(`${cab('Agregar deuda',1)}<p class="d" style="margin-top:-6px;margin-bottom:12px">${esc(c.nombre)} · saldo actual ${fmt(calc(c).saldo)}</p><form id="fm"><div class="dos"><label class="campo"><span>Monto ($) *</span><input name="monto" inputmode="decimal" placeholder="0.00" autocomplete="off"></label><label class="campo"><span>Fecha</span><input name="fecha" type="date" value="${hoy()}"></label></div><label class="campo"><span>¿Qué se llevó? (opcional)</span><input name="nota" autocomplete="off"></label>${pie('Agregar a la deuda')}</form>`,'[name=monto]')}
-function fEditar(){const c=clients[abierto];vista='editar';mostrar(`${cab('Editar cliente',1)}<form id="fm"><label class="campo"><span>Nombre *</span><input name="nombre" value="${esc(c.nombre)}" autocomplete="off"></label><label class="campo"><span>Teléfono</span><input name="tel" inputmode="tel" value="${esc(c.tel)}" autocomplete="off"></label><label class="campo"><span>Nota sobre el cliente</span><input name="nota" value="${esc(c.nota)}" autocomplete="off"></label>${pie('Guardar cambios')}</form>`)}
+function fNuevo(){abierto=null;vista='nuevo';mostrar(`${cab('Nuevo cliente')}<form id="fm"><label class="campo"><span>Nombre del cliente *</span><input name="nombre" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label><label class="campo"><span>Teléfono</span><input name="tel" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="next"></label><div class="dos"><label class="campo"><span>Lo que debe ($) *</span><input name="monto" class="monto" inputmode="decimal" placeholder="0.00" autocomplete="off"></label><label class="campo"><span>Fecha</span><input name="fecha" type="date" value="${hoy()}"></label></div><label class="campo"><span>¿Qué se llevó? (opcional)</span><input name="nota" autocomplete="off" autocapitalize="sentences"></label>${pie('Guardar')}</form>`,'[name=nombre]')}
+function fCargo(){const c=clients[abierto];vista='cargo';mostrar(`${cab('Agregar deuda',1)}<p class="nota">${esc(c.nombre)} · saldo actual <b class="num">${fmt(calc(c).saldo)}</b></p><form id="fm"><div class="dos"><label class="campo"><span>Monto ($) *</span><input name="monto" class="monto" inputmode="decimal" placeholder="0.00" autocomplete="off"></label><label class="campo"><span>Fecha</span><input name="fecha" type="date" value="${hoy()}"></label></div><label class="campo"><span>¿Qué se llevó? (opcional)</span><input name="nota" autocomplete="off" autocapitalize="sentences"></label>${pie('Agregar')}</form>`,'[name=monto]')}
+function fEditar(){const c=clients[abierto];vista='editar';mostrar(`${cab('Editar cliente',1)}<form id="fm"><label class="campo"><span>Nombre *</span><input name="nombre" value="${esc(c.nombre)}" autocomplete="off" autocapitalize="words"></label><label class="campo"><span>Teléfono</span><input name="tel" type="tel" inputmode="tel" value="${esc(c.tel)}" autocomplete="off"></label><label class="campo"><span>Nota sobre el cliente</span><input name="nota" value="${esc(c.nota)}" autocomplete="off"></label>${pie('Guardar')}</form>`)}
 function fAbono(){
   const c=clients[abierto],k=calc(c);vista='abono';
   mostrar(`${cab('Registrar abono',1)}<form id="fm"><div class="papel">
-  <div class="fe"><span>Fecha</span><input name="fecha" type="date" value="${hoy()}" aria-label="Fecha"></div>
+  <div class="fe"><b>RECIBO</b><input name="fecha" type="date" value="${hoy()}" aria-label="Fecha"></div>
   <div class="r"><span>Cliente:</span><span class="v">${esc(c.nombre)}</span></div>
-  <div class="r"><span>TOTAL DEUDA:</span><span class="v num">${fmt(k.saldo)}</span></div>
-  <div class="r"><span>ABONO:</span><input name="monto" inputmode="decimal" placeholder="$0.00" autocomplete="off" aria-label="Abono"></div>
+  <div class="r"><span>Total deuda:</span><span class="v num">${fmt(k.saldo)}</span></div>
+  <div class="r"><span>Abono:</span><input name="monto" inputmode="decimal" placeholder="$0.00" autocomplete="off" aria-label="Abono"></div>
   <div class="r"><span>Nuevo saldo:</span><span class="v box num" id="ns">${fmt(k.saldo)}</span></div>
-  <div class="fi"><span>Firma cliente:</span><canvas id="cv" width="600" height="200" aria-label="Espacio para que el cliente firme con el dedo"></canvas><button type="button" class="lnk" data-a="limpiar">Borrar firma</button></div>
-  <div class="r"><span>Número de abonos:</span><span class="v">${k.n+1}</span></div></div>
+  <div class="fi"><div class="row"><span>Firma del cliente:</span><button type="button" class="lnk" data-a="limpiar">Borrar firma</button></div><canvas id="cv" width="750" height="300" aria-label="Espacio para que el cliente firme con el dedo"></canvas></div>
+  <div class="r"><span>Nº de abono:</span><span class="v">${k.n+1}</span></div></div>
   <label class="campo"><span>Nota (opcional)</span><input name="nota" autocomplete="off"></label>
-  <p class="err" id="err"></p><div class="acc"><button class="btn p">Guardar abono</button><button type="button" class="btn" data-a="todo">Pagó todo (${fmt(k.saldo)})</button></div></form>`);
+  <div class="pieh"><p class="err" id="err"></p><div class="dos"><button type="button" class="btn" data-a="todo">Pagó todo</button><button class="btn ok">${ic('check')}Guardar</button></div></div></form>`);
   pad=firmaPad($('#cv'));
 }
 function firmaPad(cv){
-  const x=cv.getContext('2d');x.lineWidth=3.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0d1b4a';
+  const x=cv.getContext('2d');x.lineWidth=3.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0d1b4a';
   let on=false,vacio=true;
   const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   cv.addEventListener('pointerdown',e=>{on=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke();vacio=false;e.preventDefault()});
@@ -237,41 +349,58 @@ async function verRecibo(mid,img){
   const c=clients[abierto],m=c&&(c.movs||[]).find(x=>x.id===mid);if(!m)return;vista='recibo';
   const firma=i=>i?`<img src="${i}" alt="Firma del cliente">`:`<span class="v sin" style="display:block;text-align:left">${m.firma?'cargando firma…':'sin firma'}</span>`;
   const html=i=>`${cab('Recibo de abono',1)}<div class="papel">
-  <div class="fe">Fecha: ${fd(m.fecha)}</div>
+  <div class="fe"><b>RECIBO</b><span>Fecha: ${fd(m.fecha)}</span></div>
   <div class="r"><span>Cliente:</span><span class="v">${esc(c.nombre)}</span></div>
-  <div class="r"><span>TOTAL DEUDA:</span><span class="v num">${fmt(m.antes)}</span></div>
-  <div class="r"><span>ABONO:</span><span class="v num">${fmt(m.monto)}</span></div>
+  <div class="r"><span>Total deuda:</span><span class="v num">${fmt(m.antes)}</span></div>
+  <div class="r"><span>Abono:</span><span class="v num">${fmt(m.monto)}</span></div>
   <div class="r"><span>Nuevo saldo:</span><span class="v box num">${fmt(m.despues)}</span></div>
-  <div class="fi"><span>Firma cliente:</span>${firma(i)}</div>
-  <div class="r"><span>Número de abonos:</span><span class="v">${m.n}</span></div>${m.nota?`<div class="r"><span>Nota:</span><span class="v">${esc(m.nota)}</span></div>`:''}</div>
-  <div class="acc"><button class="btn p" data-a="pdfr" data-m="${esc(m.id)}">Ver PDF</button><button class="btn" data-a="copiar" data-m="${esc(m.id)}">Copiar para WhatsApp</button><button class="btn" data-a="volver">Listo</button></div>`;
+  <div class="fi"><span>Firma del cliente:</span>${firma(i)}</div>
+  <div class="r"><span>Nº de abono:</span><span class="v">${m.n}</span></div>${m.nota?`<div class="r"><span>Nota:</span><span class="v">${esc(m.nota)}</span></div>`:''}</div>
+  <div class="opts"><button class="opt" data-a="compartir" data-m="${esc(m.id)}"><span class="ic">${ic('share')}</span><span><b>Enviar por WhatsApp</b><small>Manda el recibo en texto al cliente</small></span></button><button class="opt" data-a="pdfr" data-m="${esc(m.id)}"><span class="ic">${ic('file')}</span><span><b>Ver PDF del recibo</b><small>Con la firma, para descargar o imprimir</small></span></button></div>
+  <button class="btn w" data-a="volver">Listo</button>`;
   const ok=img&&FIRMA_OK.test(img)?img:null;
   mostrar(html(ok));
   if(!ok&&m.firma){const i=await firmaGet(mid);if(vista==='recibo'&&abierto===c.id)mostrar(html(i||null).replace('cargando firma…','firma no disponible'))}
 }
+function fMenu(){
+  abierto=null;vista='menu';
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ord=[['saldo','Mayor saldo'],['reciente','Más reciente'],['nombre','Nombre A–Z']];
+  mostrar(`${cab('Opciones')}
+  <div class="sec"><h3>Ordenar la lista</h3></div>
+  <div class="seg" role="group" aria-label="Ordenar" style="margin-bottom:18px">${ord.map(([o,t])=>`<button data-a="orden" data-o="${o}" aria-pressed="${orden===o}">${t}</button>`).join('')}</div>
+  <div class="sec"><h3>Compartir</h3></div>
+  <div class="opts"><button class="opt" data-a="resumen"><span class="ic">${ic('copy')}</span><span><b>Lista de deudores</b><small>Para pegar en WhatsApp</small></span></button><button class="opt" data-a="pdfd"><span class="ic">${ic('file')}</span><span><b>PDF de deudores</b><small>Todos los que deben, con su saldo</small></span></button></div>
+  ${standalone?'':`<div class="sec"><h3>Instalar</h3></div><div class="opts"><button class="opt" data-a="instalar"><span class="ic">${ic('phone')}</span><span><b>Agregar a la pantalla de inicio</b><small>${ios?'En Safari: botón Compartir → «Agregar a inicio»':'Se abre como app, también sin internet'}</small></span></button></div>`}
+  <div class="sec"><h3>Respaldo</h3></div>
+  <p class="aviso">${esc(estTxt)} Si borras los datos del navegador o cambias de celular se pierden: descarga un respaldo cada semana y guárdalo en tu correo o Drive.</p>
+  <div class="opts"><button class="opt" data-a="respaldo"><span class="ic">${ic('save')}</span><span><b>Descargar respaldo</b><small>Un archivo con todos tus clientes y firmas</small></span></button><label class="opt"><span class="ic">${ic('load')}</span><span><b>Cargar respaldo</b><small>Reemplaza lo que hay en este celular</small></span><input type="file" id="cargar" accept=".json,application/json" hidden></label></div>`);
+}
 const texto=(c,m)=>`RECIBO DE ABONO\nFecha: ${fd(m.fecha)}\nCliente: ${c.nombre}\nTotal deuda: ${fmt(m.antes)}\nAbono: ${fmt(m.monto)}\nNuevo saldo: ${fmt(m.despues)}\nNúmero de abonos: ${m.n}${m.firma?'\nFirmado por el cliente':''}${m.nota?'\nNota: '+m.nota:''}`;
+const recordatorio=c=>{const k=calc(c);return`Hola ${c.nombre.split(' ')[0]}, te comparto tu estado de cuenta al ${fd(hoy())}:\nDeuda total: ${fmt(k.cargos)}\nAbonado: ${fmt(k.abonos)}\nSaldo pendiente: ${fmt(k.saldo)}\n¡Gracias!`};
 function resumenTxt(){const v=Object.values(clients).map(c=>({c,k:calc(c)})).filter(x=>x.k.saldo>0).sort((a,b)=>b.k.saldo-a.k.saldo);let t=0;const l=v.map(({c,k})=>{t+=k.saldo;return`• ${c.nombre}: ${fmt(k.saldo)} (${k.n} abono${k.n===1?'':'s'})`});return`DEUDORES al ${fd(hoy())}\n${l.join('\n')||'Nadie debe.'}\n\nTotal por cobrar: ${fmt(t)}`}
 function copiar(t){
   const plan=()=>{vista='copia';mostrar(`${cab('Copia este texto',abierto?1:0)}<textarea class="copia" readonly>${esc(t)}</textarea>`);const a=hoja.querySelector('textarea');a.focus();a.select()};
   try{navigator.clipboard.writeText(t).then(()=>toast('Copiado. Ya puedes pegarlo en WhatsApp.'),plan)}catch(e){plan()}
 }
+function compartir(t){if(navigator.share){navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')copiar(t)})}else copiar(t)}
 
 /* ---- PDF ---- */
 let jsp=null;
-const archivo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim()||'archivo';
+const archivo=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim()||'archivo';
 function cargarPdf(){if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);if(jsp)return jsp;jsp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):no();s.onerror=()=>{jsp=null;no()};document.head.appendChild(s)});return jsp}
 let jsv=null,vis=null;
 const cargarJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
 function cargarVisor(){if(jsv)return jsv;const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';jsv=cargarJs(B+'pdf.worker.min.js').then(()=>cargarJs(B+'pdf.min.js')).then(()=>{const P=window.pdfjsLib;if(!P)throw new Error('pdfjs');P.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';return P}).catch(e=>{jsv=null;throw e});return jsv}
 function guardarArchivo(nombre,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-function cerrarVisor(){$('#visor').classList.remove('on');$('#vpags').innerHTML='';vis=null;if(!capa.classList.contains('on'))document.body.style.overflow=''}
+function cerrarVisor(dePop){$('#visor').classList.remove('on');$('#vpags').innerHTML='';vis=null;if(!capa.classList.contains('on'))document.body.style.overflow='';if(!dePop)popH()}
 async function abrirPdf(nombre,hacer){
   toast('Preparando PDF…');let J,P,doc;
   try{[J,P]=await Promise.all([cargarPdf(),cargarVisor()])}catch(e){return toast('No se pudo preparar el PDF. Revisa tu conexión.')}
   try{doc=await hacer(J)}catch(e){return toast('No se pudo crear el PDF.')}
   const buf=doc.output('arraybuffer');vis={nombre,blob:new Blob([buf],{type:'application/pdf'})};
   const box=$('#vpags');box.innerHTML='';$('#vtit').textContent=nombre.replace(/\.pdf$/,'');
-  $('#visor').classList.add('on');document.body.style.overflow='hidden';
+  $('#visor').classList.add('on');document.body.style.overflow='hidden';pushH();cerrarToast();
   try{
     const pdf=await P.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;
     const ancho=Math.min(box.clientWidth-32,820),dpr=Math.min(window.devicePixelRatio||1,2);
@@ -281,7 +410,9 @@ async function abrirPdf(nombre,hacer){
   }catch(e){box.innerHTML='<p>No se pudo mostrar la vista previa. Puedes descargarlo con el botón de arriba.</p>'}
 }
 async function bajar(){
-  if(!vis)return;try{guardarArchivo(vis.nombre,vis.blob);toast('PDF descargado')}catch(e){toast('No se pudo descargar el PDF.')}
+  if(!vis)return;
+  try{const f=new File([vis.blob],vis.nombre,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:vis.nombre});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{guardarArchivo(vis.nombre,vis.blob);toast('PDF descargado')}catch(e){toast('No se pudo descargar el PDF.')}
 }
 const AZ=[26,70,184],TX=[15,27,51],GR=[100,112,135];
 function encabezado(d,t,sub){d.setFillColor(...AZ);d.rect(0,0,215.9,6,'F');d.setTextColor(...AZ);d.setFont('times','bold');d.setFontSize(22);d.text(t,16,22);d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...GR);d.text(sub,16,29);d.setDrawColor(...AZ);d.setLineWidth(.5);d.line(16,33,199.9,33)}
@@ -301,8 +432,8 @@ function pdfRecibo(J,c,m,img){
   const fila=(l,v,box)=>{d.setTextColor(...AZ);d.setFont('helvetica','normal');d.setFontSize(12);d.text(l,14,y);d.setTextColor(...TX);d.setFont('helvetica',box?'bold':'normal');d.setFontSize(box?15:13);const t=d.splitTextToSize(String(v),56)[0]||'';if(box){d.setLineWidth(.6);d.rect(66,y-7,60,10.5);d.text(t,123,y,{align:'right'})}else{d.text(t,126,y,{align:'right'});d.setLineWidth(.3);d.line(66,y+1.8,126,y+1.8)}y+=15};
   fila('Cliente:',c.nombre);fila('TOTAL DEUDA:',fmt(m.antes));fila('ABONO:',fmt(m.monto));fila('Nuevo saldo:',fmt(m.despues),1);
   d.setTextColor(...AZ);d.setFont('helvetica','normal');d.setFontSize(12);d.text('Firma cliente:',14,y);y+=3;
-  if(img)d.addImage(img,'PNG',14,y,96,32);else{d.setTextColor(...GR);d.setFontSize(10);d.text(m.firma?'(firma no disponible)':'(sin firma)',14,y+20)}
-  d.setLineWidth(.3);d.line(14,y+33,126,y+33);y+=46;
+  if(img)d.addImage(img,'PNG',14,y,96,38.4);else{d.setTextColor(...GR);d.setFontSize(10);d.text(m.firma?'(firma no disponible)':'(sin firma)',14,y+20)}
+  d.setLineWidth(.3);d.line(14,y+39,126,y+39);y+=52;
   fila('Número de abonos:',String(m.n));if(m.nota)fila('Nota:',m.nota);
   return d;
 }
@@ -330,26 +461,35 @@ function pdfDeudores(J){
 /* ---- avisos ---- */
 let tT=null,tUndo=null,tFin=null;
 function cerrarToast(){$('#toast').classList.remove('on');if(tFin){const f=tFin;tFin=null;f()}tUndo=null}
-function toast(msg,undo,fin){clearTimeout(tT);if(tFin){const f=tFin;tFin=null;f()}const t=$('#toast');t.querySelector('span').textContent=msg;tUndo=undo||null;tFin=fin||null;t.querySelector('button').hidden=!undo;t.classList.add('on');tT=setTimeout(cerrarToast,undo?7000:2800)}
-function preguntar(msg,ok,fn){conf=fn;$('#cmsg').textContent=msg;$('#cok').textContent=ok;$('#conf').classList.add('on');$('#cok').focus()}
+function toast(msg,undo,fin){clearTimeout(tT);if(tFin){const f=tFin;tFin=null;f()}const t=$('#toast');t.querySelector('span').textContent=msg;tUndo=undo||null;tFin=fin||null;t.querySelector('button').hidden=!undo;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');tT=setTimeout(cerrarToast,undo?7000:2800)}
+function preguntar(msg,ok,fn){conf=fn;$('#cmsg').textContent=msg;$('#cok').textContent=ok;$('#conf').classList.add('on');pushH();$('#cok').focus()}
+function cerrarConf(){$('#conf').classList.remove('on');conf=null}
+
+/* ---- instalar como app ---- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
+addEventListener('appinstalled',()=>{instalar=null;toast('¡Listo! Ya está en tu pantalla de inicio.')});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---- eventos ---- */
 document.addEventListener('click',e=>{
   const f=e.target.closest('.fila');if(f){abrir(f.dataset.id);return}
   const b=e.target.closest('[data-a]');
-  if(!b){if(e.target===capa)cerrar();else if(e.target===$('#conf')){$('#conf').classList.remove('on');conf=null}return}
+  if(!b){if(e.target===capa)cerrar();else if(e.target===$('#conf')){cerrarConf();popH()}return}
   const a=b.dataset.a,mid=b.dataset.m,c=clients[abierto];
   switch(a){
     case 'nuevo':fNuevo();break;
+    case 'menu':fMenu();break;
     case 'cerrar':cerrar();break;
     case 'volver':abierto&&clients[abierto]?abrir(abierto):cerrar();break;
     case 'abono':fAbono();break;
     case 'cargo':fCargo();break;
     case 'editar':fEditar();break;
+    case 'recordar':if(c)compartir(recordatorio(c));break;
     case 'borrarc':preguntar(`¿Eliminar a ${c.nombre} y todo su historial?`,'Eliminar',()=>{const copia=JSON.parse(JSON.stringify(c));quitar(c.id);cerrar();toast(`${c.nombre} eliminado`,()=>guardar(copia),()=>(copia.movs||[]).filter(m=>m.firma).forEach(m=>firmaDel(m.id)))});break;
     case 'borrarm':{const m=c.movs.find(x=>x.id===mid);if(!m)break;preguntar(`¿Quitar ${m.tipo==='abono'?'el abono #'+m.n:'la deuda'} de ${fmt(m.monto)} del ${fd(m.fecha)}?`,'Quitar',()=>{guardar({...c,movs:c.movs.filter(x=>x.id!==mid)});abrir(c.id);toast('Movimiento quitado',()=>{const cur=clients[c.id];if(cur){guardar({...cur,movs:[...cur.movs,m]});if(vista==='cliente'&&abierto===c.id)abrir(c.id)}},()=>{if(m.firma)firmaDel(m.id)})});break}
     case 'recibo':verRecibo(mid);break;
     case 'copiar':{const m=c&&c.movs.find(x=>x.id===mid);if(m)copiar(texto(c,m));break}
+    case 'compartir':{const m=c&&c.movs.find(x=>x.id===mid);if(m)compartir(texto(c,m));break}
     case 'resumen':copiar(resumenTxt());break;
     case 'pdfd':abrirPdf(`Deudores ${hoy()}.pdf`,J=>pdfDeudores(J));break;
     case 'pdfc':if(c)abrirPdf(archivo(`Estado de cuenta ${c.nombre} ${hoy()}`)+'.pdf',J=>pdfEstado(J,c));break;
@@ -358,10 +498,12 @@ document.addEventListener('click',e=>{
     case 'todo':{const i=hoja.querySelector('[name=monto]');i.value=(calc(c).saldo/100).toFixed(2);i.dispatchEvent(new Event('input',{bubbles:true}));break}
     case 'vbajar':bajar();break;
     case 'respaldo':{const datos={app:'cuaderno-cobros',version:1,fecha:hoy(),clientes:clients,firmas:L?L.f:{}};guardarArchivo(`Respaldo cuaderno ${hoy()}.json`,new Blob([JSON.stringify(datos)],{type:'application/json'}));toast('Respaldo descargado');break}
+    case 'instalar':if(instalar){instalar.prompt();instalar.userChoice.finally(()=>{instalar=null})}else toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'En Safari toca Compartir y luego «Agregar a inicio».':'Abre el menú ⋮ del navegador y toca «Agregar a pantalla de inicio».');break;
     case 'vcerrar':cerrarVisor();break;
-    case 'filtro':filtro=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();break;
-    case 'cok':{$('#conf').classList.remove('on');const fn=conf;conf=null;fn&&fn();break}
-    case 'cno':$('#conf').classList.remove('on');conf=null;break;
+    case 'filtro':filtro=b.dataset.f;document.querySelectorAll('[data-a=filtro]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();break;
+    case 'orden':orden=b.dataset.o;document.querySelectorAll('[data-a=orden]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();break;
+    case 'cok':{const fn=conf;cerrarConf();fn&&fn();popH();break}
+    case 'cno':cerrarConf();popH();break;
     case 'deshacer':{clearTimeout(tT);tFin=null;const u=tUndo;tUndo=null;$('#toast').classList.remove('on');u&&u();toast('Listo, se recuperó.');break}
   }
 });
@@ -371,15 +513,14 @@ document.addEventListener('input',e=>{
     $('#ns').textContent=fmt(ok?Math.max(k.saldo-v,0):k.saldo);$('#err').textContent=ok&&v>k.saldo?`El abono es mayor que lo que debe (${fmt(k.saldo)}).`:''}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='orden'){orden=e.target.value;render();return}
   if(e.target.id==='cargar'){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
     f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(_){return toast('Ese archivo no es un respaldo válido.')}
       if(!d||d.app!=='cuaderno-cobros'||typeof d.clientes!=='object')return toast('Ese archivo no es un respaldo del cuaderno.');
       const ok={};for(const [id,c] of Object.entries(d.clientes||{}))if(c&&typeof c.nombre==='string'&&Array.isArray(c.movs))ok[id]=c;
       const fs={};for(const [id,v] of Object.entries(d.firmas||{}))if(typeof v==='string'&&FIRMA_OK.test(v))fs[id]=v;
-      preguntar(`¿Cargar el respaldo del ${fd(d.fecha)} con ${Object.keys(ok).length} clientes? Reemplaza lo que hay ahora en este teléfono.`,'Cargar',()=>{L={c:ok,f:fs};clients=L.c;lsGuardar();render();toast('Respaldo cargado')})},()=>toast('No se pudo leer el archivo.'))}
+      preguntar(`¿Cargar el respaldo del ${fd(d.fecha)} con ${Object.keys(ok).length} clientes? Reemplaza lo que hay ahora en este celular.`,'Cargar',()=>{L={c:ok,f:fs};clients=L.c;lsGuardar();cerrar();render();toast('Respaldo cargado')})},()=>toast('No se pudo leer el archivo.'))}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#visor').classList.contains('on'))cerrarVisor();else if($('#conf').classList.contains('on')){$('#conf').classList.remove('on');conf=null}else if(capa.classList.contains('on'))cerrar()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#conf').classList.contains('on')){cerrarConf();popH()}else if($('#visor').classList.contains('on'))cerrarVisor();else if(capa.classList.contains('on'))cerrar()});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,g=n=>(f.elements[n]?f.elements[n].value:'').trim(),err=t=>{$('#err').textContent=t};
   const dup=(n,skip)=>Object.values(clients).some(x=>x.id!==skip&&x.nombre.toLowerCase()===n.toLowerCase());
