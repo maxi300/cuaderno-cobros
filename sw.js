@@ -1,5 +1,5 @@
 /* Service worker: permite abrir la app sin internet una vez instalada. */
-const V = 'cobros-v2';
+const V = 'cobros-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', e => {
